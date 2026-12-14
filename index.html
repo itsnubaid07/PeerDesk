@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Peer Desk — A private, zero-server browser-to-browser study table for two.">
   <title>Peer Desk</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,101 +14,110 @@
       <p class="subtitle">A private, zero-server study table for two.</p>
     </div>
     <div class="btn-row no-top">
-      <button type="button" class="minor-btn" onclick="toggleWatch()">&#127916; Watch Together</button>
+      <div id="liveControls" class="btn-row no-top hidden">
+        <button type="button" id="muteBtn" class="minor-btn" onclick="toggleMute()">🎤 Mute</button>
+        <button type="button" class="minor-btn" onclick="armMedia(true, true)">📹 Cam</button>
+        <button type="button" class="minor-btn" onclick="armScreen()">🖥 Screen</button>
+        <button type="button" class="end-btn" onclick="disconnectDesk()">✕ End</button>
+      </div>
       <button type="button" id="toggleDrawerBtn" class="minor-btn" onclick="toggleConnect()">Connect Friend</button>
+      <button type="button" class="minor-btn" onclick="toggleTheme()" aria-label="Toggle theme">☀ | ☾</button>
     </div>
   </header>
 
-  <main class="main-content">
-    <section id="connectDrawer" class="grid-row">
-      <div class="panel-box col">
-        <h2>Host a Desk (Send Invite)</h2>
-        <div class="btn-row no-top mb-sm">
-          <button type="button" class="minor-btn" onclick="armMedia(true, false)">+ Voice</button>
-          <button type="button" class="minor-btn" onclick="armMedia(true, true)">+ Video</button>
-          <button type="button" class="minor-btn" onclick="armScreen()">+ Screen</button>
-        </div>
-        <textarea id="myCode" rows="3" readonly aria-label="Your generated invite or reply link" placeholder="Click Create Invite to generate & auto-copy your Magic Link..."></textarea>
-        <div class="btn-row">
-          <button type="button" onclick="createInvite()">Create Invite</button>
-          <button type="button" class="minor-btn" onclick="copyCode()">Copy Link</button>
-        </div>
+  <section id="connectDrawer" class="connect-drawer">
+    <div class="panel-box">
+      <h2>Host a Desk</h2>
+      <div class="btn-row no-top mb-sm">
+        <button type="button" class="minor-btn" onclick="armMedia(true, false)">+ Voice</button>
+        <button type="button" class="minor-btn" onclick="armMedia(true, true)">+ Video</button>
+        <button type="button" class="minor-btn" onclick="armScreen()">+ Screen</button>
       </div>
-
-      <div class="panel-box col">
-        <h2>Join a Desk (Auto-Connects on Paste)</h2>
-        <textarea id="friendCode" rows="5" aria-label="Paste your friend's invite or reply link" placeholder="Paste your friend's invite or reply link here — connects automatically..."></textarea>
-        <div class="btn-row">
-          <button type="button" class="minor-btn" onclick="smartConnect()">Connect</button>
-        </div>
+      <textarea id="myCode" rows="2" readonly placeholder="Click Create Invite for Magic Link..."></textarea>
+      <div class="btn-row">
+        <button type="button" onclick="createInvite()">Create Invite</button>
+        <button type="button" class="minor-btn" onclick="copyCode()">Copy Link</button>
       </div>
-    </section>
+    </div>
 
-    <section id="callBox" class="panel-box hidden">
-      <div class="grid-row">
-        <div class="col">
-          <h2>You</h2>
-          <video id="localVideo" autoplay muted playsinline></video>
-        </div>
-        <div class="col">
-          <h2>Friend</h2>
-          <video id="remoteVideo" autoplay playsinline></video>
-        </div>
+    <div class="panel-box">
+      <h2>Join a Desk</h2>
+      <textarea id="friendCode" rows="4" placeholder="Paste friend's invite or reply link..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="minor-btn" onclick="smartConnect()">Connect</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="desk-workspace">
+    <section class="panel-box">
+      <h2>Chat, Clean Links &amp; Files</h2>
+      <div id="chat" class="chat-feed" aria-live="polite"></div>
+      <div class="input-row">
+        <input type="text" id="msgInput" placeholder="Message, URL, or /help...">
+        <button type="button" onclick="sendMsg()">Send</button>
       </div>
       <div class="btn-row">
-        <button type="button" id="muteBtn" class="minor-btn flex-1" onclick="toggleMute()">&#128263; Mute Mic</button>
-        <button type="button" class="end-btn flex-1" onclick="stopMedia(true)">&#9209; End Call</button>
-      </div>
-    </section>
-
-    <section id="watchBox" class="panel-box hidden">
-      <div class="panel-head">
-        <h2>Watch Together</h2>
-        <div class="btn-row no-top">
-          <label for="videoFile" class="file-btn">&#128193; Load Video</label>
-          <input type="file" id="videoFile" accept="video/*" class="hidden" onchange="loadWatchVideo()">
-          <button type="button" class="minor-btn" onclick="toggleWatch()">Hide</button>
-        </div>
-      </div>
-      <video id="watchVideo" controls playsinline></video>
-    </section>
-
-    <section class="grid-row">
-      <div class="panel-box col">
-        <h2>Chat, Clean Links &amp; Files</h2>
-        <div id="chat" class="chat-feed" aria-live="polite"></div>
-
-        <div class="input-row">
-          <input type="text" id="msgInput" aria-label="Chat message" placeholder="Write a message, paste URL, or /clear /export /ping...">
-          <button type="button" onclick="sendMsg()">Send</button>
-        </div>
-
-        <div class="btn-row">
-          <label for="fileSend" class="file-btn">&#128193; Send File</label>
-          <input type="file" id="fileSend" class="hidden" onchange="sendFile()">
-          <button type="button" id="recBtn" class="minor-btn" onclick="toggleVoice()">&#127908; Voice Note</button>
-        </div>
-      </div>
-
-      <div class="panel-box col">
-        <h2>Shared Sketchpad</h2>
-        <canvas id="board" width="480" height="320"></canvas>
-        <div class="btn-row">
-          <button type="button" class="minor-btn flex-1" onclick="saveBoard()">Save PNG</button>
-          <button type="button" class="minor-btn flex-1" onclick="wipeBoard(true)">Wipe Board</button>
-        </div>
+        <label for="fileSend" class="file-btn flex-1">📁 Send File</label>
+        <input type="file" id="fileSend" class="hidden" onchange="sendFile()">
+        <button type="button" id="recBtn" class="minor-btn flex-1" onclick="toggleVoice()">🎤 Voice Note</button>
       </div>
     </section>
 
     <section class="panel-box">
-      <div class="panel-head">
-        <h2>Shared Code &amp; Note Pad</h2>
-        <div class="btn-row no-top">
+      <nav class="workspace-tabs">
+        <button type="button" class="tab-btn active" data-tab="sketch" onclick="switchTab('sketch')">🎨 Sketchpad <span id="dot-sketch" class="unread-dot hidden"></span></button>
+        <button type="button" class="tab-btn" data-tab="notes" onclick="switchTab('notes')">📝 Code &amp; Notes <span id="dot-notes" class="unread-dot hidden"></span></button>
+        <button type="button" class="tab-btn" data-tab="watch" onclick="switchTab('watch')">🎬 Watch <span id="dot-watch" class="unread-dot hidden"></span></button>
+        <button type="button" class="tab-btn" data-tab="call" onclick="switchTab('call')">📹 Call <span id="dot-call" class="unread-dot hidden"></span></button>
+      </nav>
+
+      <div id="tab-sketch" class="tab-panel">
+        <div class="canvas-stage"><canvas id="board" width="800" height="480"></canvas></div>
+        <div class="tool-footer">
+          <div class="ink-controls">
+            <button type="button" class="swatch active" style="background:#005a36" onclick="setInk('#005a36', this)"></button>
+            <button type="button" class="swatch" style="background:#6c6a64" onclick="setInk('#6c6a64', this)"></button>
+            <button type="button" class="swatch" style="background:#ba3c3c" onclick="setInk('#ba3c3c', this)"></button>
+          </div>
+          <div class="btn-row no-top">
+            <button type="button" class="minor-btn" onclick="undoBoard(true)">↩ Undo</button>
+            <button type="button" class="minor-btn" onclick="saveBoard()">Save PNG</button>
+            <button type="button" class="minor-btn" onclick="wipeBoard(true)">Wipe</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-notes" class="tab-panel hidden">
+        <textarea id="sharedPad" spellcheck="false" placeholder="Write study notes or paste code here..."></textarea>
+        <div class="tool-footer">
           <button type="button" class="minor-btn" onclick="copyPad()">Copy</button>
           <button type="button" class="minor-btn" onclick="savePad()">Save .txt</button>
         </div>
       </div>
-      <textarea id="sharedPad" rows="10" spellcheck="false" aria-label="Shared code and notepad" placeholder="Write study notes or paste code here. Both desks sync live..."></textarea>
+
+      <div id="tab-watch" class="tab-panel hidden">
+        <div class="media-stage"><video id="watchVideo" controls playsinline></video></div>
+        <div class="tool-footer">
+          <label for="videoFile" class="file-btn">📁 Load Video</label>
+          <input type="file" id="videoFile" accept="video/*" class="hidden" onchange="loadWatchVideo()">
+        </div>
+      </div>
+
+      <div id="tab-call" class="tab-panel hidden">
+        <div class="video-grid">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+        <div class="tool-footer">
+          <div class="btn-row no-top">
+            <button type="button" class="minor-btn" onclick="armMedia(true, false)">🎤 Voice</button>
+            <button type="button" class="minor-btn" onclick="armMedia(true, true)">📹 Video</button>
+            <button type="button" class="minor-btn" onclick="armScreen()">🖥 Screen</button>
+          </div>
+          <button type="button" class="end-btn" onclick="stopMedia(true)">⏹ End</button>
+        </div>
+      </div>
     </section>
   </main>
 
